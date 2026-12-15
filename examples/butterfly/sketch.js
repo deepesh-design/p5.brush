@@ -314,8 +314,7 @@ function sceneCocoon(t) {
       ink("marker", color(255, 140, 40), 1 + gape * 3);
       brush.spline(zig.slice(0, n).map(([dx, dy]) => [COCOON.x + dx, COCOON.y + dy]), 0.1);
       if (gape > 0) {
-        randomSeed(545);
-        paint(color(238, 125, 31), 230, 0.04, 0.4, 0.5);
+        flat(color(238, 125, 31), 255);
         const L = zig.map(([dx, dy]) => [COCOON.x + dx - gape * 10 * Math.sin((dy - 80) / 116 * Math.PI), COCOON.y + dy]);
         const R = zig.map(([dx, dy]) => [COCOON.x + dx + gape * 10 * Math.sin((dy - 80) / 116 * Math.PI), COCOON.y + dy]).reverse();
         brush.polygon(L.concat(R));
@@ -336,9 +335,9 @@ function sceneCocoon(t) {
     const sat = mix(0.85, 1, ss(10.7, 12.6, t));
     if (t < 7) {
       // a wing tip slides out of the crack
-      push(); translate(COCOON.x + 4, COCOON.y + 150); rotate(-12 + 8 * emerge);
+      push(); translate(COCOON.x + 4, COCOON.y + 150); rotate(-12 + 8 * emerge); scale(Math.max(0.05, emerge));
       randomSeed(550); paint(color(238, 125, 31), 225, 0.04, 0.4, 0.6);
-      brush.polygon([[0, 0], [16 * emerge, 22 * emerge], [6 * emerge, 46 * emerge], [-4, 20 * emerge]]);
+      brush.polygon([[0, 0], [16, 22], [6, 46], [-4, 20]]);
       pop();
     } else {
       butterfly(COCOON.x, COCOON.y + COCOON.len + 34, { s: 2.05, heading: -90, open, wingScale: mix(0.34, 1, pump), sat, id: 3 });
@@ -427,8 +426,11 @@ function sceneValley(t) {
     if (a < 0.03) return;
     randomSeed(700 + i);
     paint(tone(st > 0.3 ? "#4a5058" : "#9aa1a6", 0, st * 0.3, 0.2 * (1 - st), hazeHex), 40 + 110 * a, 0.35, 0.25, 0.3);
-    brush.circle(c.x + drift, c.y - 40 * su, c.r * (0.8 + 0.4 * st), 0.5);
-    brush.circle(c.x + drift + c.r * 0.7, c.y + 20 - 40 * su, c.r * 0.7, 0.5);
+    // fixed geometry, animated by transform: a fill re-grows its texture if its shape changes
+    push(); translate(c.x + drift, c.y - 40 * su); scale(0.8 + 0.4 * st);
+    brush.circle(0, 0, c.r, 0.5);
+    brush.circle(c.r * 0.7, 20, c.r * 0.7, 0.5);
+    pop();
   });
   if (skyBloom > 0.05) {
     // golden-hour cloud streaks
@@ -720,7 +722,8 @@ function sceneTitle(t) {
   washes.forEach(([x, y, r, c, t0], i) => {
     const k = easeOut((t - t0) / 1.8);
     if (k <= 0) return;
-    randomSeed(990 + i); paint(color(c), 55, 0.45, 0.45, 0.5); brush.circle(x, y, r * k, 0.55);
+    randomSeed(990 + i); paint(color(c), 55, 0.45, 0.45, 0.5);
+    push(); translate(x, y); scale(Math.max(0.02, k)); brush.circle(0, 0, r, 0.55); pop();
   });
   const u = clamp((t - 78.4) / 5.2);
   const bx = mix(-80, 1360, u), by = 420 - 160 * u + 40 * Math.sin(u * 9);
